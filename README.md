@@ -60,7 +60,8 @@ printq/
 │       └── admin.js          Dashboard logic
 ├── supabase/
 │   ├── schema.sql            Database: tables, security rules, functions, storage
-│   └── seed.sql              Shop details and prices (sample data for now)
+│   ├── seed.sql              Shop details and prices (sample data for now)
+│   └── update-banner.sql     One-time update that adds banners to an older database
 ├── docs/
 │   └── DEVELOPER_NOTES.md    How it works, ERD, requirements, SQA plan, Q&A prep
 ├── vercel.json               Vercel hosting settings (security headers)
@@ -76,7 +77,7 @@ All of these are in [`docs/DEVELOPER_NOTES.md`](docs/DEVELOPER_NOTES.md):
 | Portfolio section | Section in the notes |
 |---|---|
 | Technical Brief | 1. System architecture, 2. Database design (ERD), 4. Security decisions |
-| Web Project Specification | 5. Proposed requirements (FR01–FR13, NFR01–NFR05) |
+| Web Project Specification | 5. Proposed requirements (FR01–FR16, NFR01–NFR05) |
 | SQA Testing Record | 6. SQA testing plan |
 | Project Evaluation | 7. Known limitations |
 | Presentation / Q&A | 8. Q&A preparation |

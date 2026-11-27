@@ -80,50 +80,83 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="services-title">
+    <section class="section" aria-labelledby="print-title">
       <div class="container">
         <div class="section-head">
-          <p class="eyebrow">Services</p>
-          <h2 id="services-title">What we offer</h2>
+          <p class="eyebrow">What we print</p>
+          <h2 id="print-title">Choose what you need</h2>
+          <ul class="service-pills" id="services-list" aria-label="Our services"></ul>
         </div>
-        <div class="services-grid" id="services-list" aria-live="polite">
-          <div class="card service-card skeleton"></div>
-          <div class="card service-card skeleton"></div>
-          <div class="card service-card skeleton"></div>
-        </div>
-      </div>
-    </section>
 
-    <section class="section" aria-labelledby="prices-title">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow">Price list</p>
-          <h2 id="prices-title">Prices</h2>
-          <p class="muted">Price is per page. A double-sided sheet counts as 2 pages.</p>
+        <div class="product-cards">
+          <article class="card product-card" id="product-document">
+            <div class="product-card-head">
+              <span class="product-icon" data-icon="document"></span>
+              <div>
+                <h3>Documents</h3>
+                <p class="muted small no-margin">Notes, assignments, reports and A3 posters.</p>
+              </div>
+            </div>
+            <p class="from">from <strong data-price="doc-from">–</strong> / page</p>
+            <ul class="product-facts">
+              <li>Colour from <span data-price="doc-colour">–</span> / page</li>
+              <li>Standard, premium, glossy or art card paper</li>
+              <li>Staple or binding from <span data-price="doc-finishing">–</span></li>
+            </ul>
+            <a class="btn btn-primary btn-block" href="order.html">Order documents</a>
+          </article>
+
+          <article class="card product-card" id="product-banner">
+            <div class="product-card-head">
+              <span class="product-icon" data-icon="banner"></span>
+              <div>
+                <h3>Banners</h3>
+                <p class="muted small no-margin">Vinyl or canvas banners for events and shops.</p>
+              </div>
+            </div>
+            <p class="from">from <strong data-price="banner-from">–</strong> / sq ft</p>
+            <ul class="product-facts">
+              <li>6 × 3 ft banner from <span data-price="banner-example">–</span></li>
+              <li>Any size from 1 to 50 ft</li>
+              <li>Eyelets or wooden rods for hanging</li>
+            </ul>
+            <a class="btn btn-primary btn-block" href="order.html?type=banner">Order a banner</a>
+          </article>
         </div>
-        <div class="price-layout">
-          <div class="card table-wrap">
-            <table>
-              <caption class="visually-hidden">Printing price per page</caption>
-              <thead><tr><th scope="col">Printing</th><th scope="col" class="num">Black &amp; white</th><th scope="col" class="num">Colour</th></tr></thead>
-              <tbody id="price-rows"><tr><td colspan="3"><div class="skeleton"></div></td></tr></tbody>
-            </table>
+
+        <details class="price-details">
+          <summary>See full price list</summary>
+          <div class="price-layout">
+            <div class="card table-wrap">
+              <h3 class="price-card-title">Documents</h3>
+              <table>
+                <caption>Printing <span class="muted">(per page)</span></caption>
+                <thead><tr><th scope="col">Size</th><th scope="col" class="num">B&amp;W</th><th scope="col" class="num">Colour</th></tr></thead>
+                <tbody id="price-rows"></tbody>
+              </table>
+              <table>
+                <caption>Paper type <span class="muted">(extra per page)</span></caption>
+                <tbody id="type-rows"></tbody>
+              </table>
+              <table>
+                <caption>Binding <span class="muted">(per copy)</span></caption>
+                <tbody id="finishing-rows"></tbody>
+              </table>
+            </div>
+            <div class="card table-wrap">
+              <h3 class="price-card-title">Banners</h3>
+              <table>
+                <caption>Material <span class="muted">(per sq ft)</span></caption>
+                <tbody id="material-rows"></tbody>
+              </table>
+              <table>
+                <caption>Finishing <span class="muted">(per banner)</span></caption>
+                <tbody id="banner-finishing-rows"></tbody>
+              </table>
+            </div>
           </div>
-          <div class="card table-wrap">
-            <table>
-              <caption class="visually-hidden">Paper type extra price per page</caption>
-              <thead><tr><th scope="col">Paper type</th><th scope="col" class="num">Extra / page</th></tr></thead>
-              <tbody id="type-rows"><tr><td colspan="2"><div class="skeleton"></div></td></tr></tbody>
-            </table>
-          </div>
-          <div class="card table-wrap">
-            <table>
-              <caption class="visually-hidden">Binding and finishing price per copy</caption>
-              <thead><tr><th scope="col">Binding &amp; finishing</th><th scope="col" class="num">Per copy</th></tr></thead>
-              <tbody id="finishing-rows"><tr><td colspan="2"><div class="skeleton"></div></td></tr></tbody>
-            </table>
-          </div>
-        </div>
+          <p class="muted small">A double-sided sheet counts as 2 pages. A 6 × 3 ft banner is 18 sq ft.</p>
+        </details>
       </div>
     </section>
 

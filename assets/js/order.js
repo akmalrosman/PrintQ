@@ -2,21 +2,11 @@ import {
   supabase, isConfigured, loadShop, showSetupBanner, formatRM,
   escapeHtml, BUCKET, COLOUR_LABEL, SIDES_LABEL,
 } from './common.js';
-import { sizeIcon, colourIcon, sidesIcon, paperTypeIcon, finishingIcon } from './icons.js';
+import {
+  sizeIcon, colourIcon, sidesIcon, paperTypeIcon, finishingIcon,
+  productIcon, bannerSizeIcon, bannerMaterialIcon, bannerFinishingIcon,
+} from './icons.js';
 
-const MAX_FILE_MB = 20;
-
-const SIZE_NOTES = { A5: '14.8 × 21 cm', A4: '21 × 29.7 cm', A3: '29.7 × 42 cm' };
-
-const COLOUR_OPTIONS = [
-  { value: 'bw', label: 'Black & white', note: 'Lowest price' },
-  { value: 'colour', label: 'Colour', note: 'Full colour' },
-];
-
-const SIDES_OPTIONS = [
-  { value: 'single', label: 'Single-sided', note: 'One side per sheet' },
-  { value: 'double', label: 'Double-sided', note: 'Both sides of sheet' },
-];
 const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 const PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
@@ -31,6 +21,41 @@ const MIME_BY_EXT = {
   png: 'image/png',
 };
 
+const PRODUCTS = {
+  document: {
+    label: 'Documents',
+    note: 'Notes, reports, posters',
+    exts: ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'jpg', 'jpeg', 'png'],
+    maxMb: 20,
+    typesText: 'PDF, Word, PowerPoint, JPG or PNG · max 20 MB',
+  },
+  banner: {
+    label: 'Banner',
+    note: 'Vinyl or canvas, any size',
+    exts: ['pdf', 'jpg', 'jpeg', 'png'],
+    maxMb: 50,
+    typesText: 'High-resolution PDF, JPG or PNG · max 50 MB',
+  },
+};
+
+const BANNER_SIZES = [
+  { width: 5, height: 2 },
+  { width: 6, height: 3 },
+  { width: 8, height: 4 },
+];
+
+const SIZE_NOTES = { A5: '14.8 × 21 cm', A4: '21 × 29.7 cm', A3: '29.7 × 42 cm' };
+
+const COLOUR_OPTIONS = [
+  { value: 'bw', label: 'Black & white', note: 'Lowest price' },
+  { value: 'colour', label: 'Colour', note: 'Full colour' },
+];
+
+const SIDES_OPTIONS = [
+  { value: 'single', label: 'Single-sided', note: 'One side per sheet' },
+  { value: 'double', label: 'Double-sided', note: 'Both sides of sheet' },
+];
+
 const $ = (id) => document.getElementById(id);
 const form = $('order-form');
 const fileInput = $('file');
@@ -44,32 +69,50 @@ const defaultPagesHint = pagesHint.textContent;
 
 let paperPrices = [];
 let paperTypes = [];
+let bannerMaterials = [];
 let finishingOptions = [];
 let selectedFile = null;
+
+const checkedValue = (name) => form.querySelector(`input[name="${name}"]:checked`)?.value;
+const currentProduct = () => checkedValue('product') || 'document';
+const feet = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+const roundTenth = (n) => Math.round(n * 10) / 10;
 
 function choiceHtml(name, value, label, note, checked, icon) {
   const extra = note ? `<small>${escapeHtml(note)}</small>` : '';
   return `<label class="choice"><input type="radio" name="${name}" value="${escapeHtml(value)}"${checked ? ' checked' : ''}><span>${icon}${escapeHtml(label)}${extra}</span></label>`;
 }
 
-function renderFixedOptions() {
+function renderFixedOptions(product) {
+  $('product-options').innerHTML = Object.entries(PRODUCTS)
+    .map(([key, p]) => choiceHtml('product', key, p.label, p.note, key === product, productIcon(key))).join('');
+
   $('colour-options').innerHTML = COLOUR_OPTIONS
     .map((o, i) => choiceHtml('colour_mode', o.value, o.label, o.note, i === 0, colourIcon(o.value))).join('');
+
   $('sides-options').innerHTML = SIDES_OPTIONS
     .map((o, i) => choiceHtml('sides', o.value, o.label, o.note, i === 0, sidesIcon(o.value))).join('');
+
+  $('banner-size-options').innerHTML = BANNER_SIZES.map((s, i) => {
+    const value = `${s.width}x${s.height}`;
+    return choiceHtml('banner_size', value, `${s.width} × ${s.height} ft`, `${s.width * s.height} sq ft`,
+      i === 1, bannerSizeIcon(s.width, s.height));
+  }).join('') + choiceHtml('banner_size', 'custom', 'Custom size', 'Enter your own', false, bannerSizeIcon());
 }
 
 async function loadOptions() {
-  const [papers, types, finishing] = await Promise.all([
+  const [papers, types, materials, finishing] = await Promise.all([
     supabase.from('paper_prices').select('id, paper_size, colour_mode, price_per_page')
       .eq('is_active', true).order('sort_order'),
     supabase.from('paper_types').select('id, name, description, extra_per_page')
       .eq('is_active', true).order('sort_order'),
-    supabase.from('finishing_options').select('id, name, description, price_per_copy')
+    supabase.from('banner_materials').select('id, name, description, price_per_sqft')
+      .eq('is_active', true).order('sort_order'),
+    supabase.from('finishing_options').select('id, product, name, description, price_per_copy')
       .eq('is_active', true).order('sort_order'),
   ]);
 
-  if (papers.error || types.error || finishing.error) {
+  if (papers.error || types.error || materials.error || finishing.error) {
     showError('Print options could not be loaded. Please refresh the page.');
     submitBtn.disabled = true;
     return;
@@ -77,6 +120,7 @@ async function loadOptions() {
 
   paperPrices = papers.data;
   paperTypes = types.data;
+  bannerMaterials = materials.data;
   finishingOptions = finishing.data;
 
   const sizes = [...new Set(paperPrices.map((p) => p.paper_size))];
@@ -88,59 +132,134 @@ async function loadOptions() {
     return choiceHtml('paper_type', t.id, t.name, note, i === 0, paperTypeIcon(t.name));
   }).join('');
 
-  $('finishing-options').innerHTML = finishingOptions.map((f, i) => {
-    const note = Number(f.price_per_copy) > 0 ? `+${formatRM(f.price_per_copy)} / copy` : 'No extra charge';
-    return choiceHtml('finishing', f.id, f.name, note, i === 0, finishingIcon(f.name));
-  }).join('');
+  $('material-options').innerHTML = bannerMaterials.map((m, i) =>
+    choiceHtml('material', m.id, m.name, `${formatRM(m.price_per_sqft)} / sq ft`, i === 0, bannerMaterialIcon(m.name))).join('');
 
   updateColourAvailability();
+  applyProduct();
+}
+
+function renderFinishing(product) {
+  const icon = product === 'banner' ? bannerFinishingIcon : finishingIcon;
+  $('finishing-options').innerHTML = finishingOptions
+    .filter((f) => f.product === product)
+    .map((f, i) => {
+      const note = Number(f.price_per_copy) > 0
+        ? `+${formatRM(f.price_per_copy)} / ${product === 'banner' ? 'banner' : 'copy'}`
+        : 'No extra charge';
+      return choiceHtml('finishing', f.id, f.name, note, i === 0, icon(f.name));
+    }).join('');
+}
+
+function applyProduct() {
+  const product = currentProduct();
+  const config = PRODUCTS[product];
+  const isBanner = product === 'banner';
+
+  $('document-options').hidden = isBanner;
+  $('banner-options').hidden = !isBanner;
+  $('pages-field').hidden = isBanner;
+  pagesHint.hidden = isBanner;
+  $('copies-label').textContent = isBanner ? 'Quantity' : 'Copies';
+  $('file-types').textContent = config.typesText;
+  fileInput.accept = config.exts.map((e) => '.' + e).join(',');
+
+  renderFinishing(product);
+  updateBannerCustom();
   updateSummary();
 }
 
-const checkedValue = (name) => form.querySelector(`input[name="${name}"]:checked`)?.value;
+function updateBannerCustom() {
+  $('banner-custom').hidden = checkedValue('banner_size') !== 'custom';
+}
 
 function getSelection() {
+  const product = currentProduct();
+  const finishing = finishingOptions.find((f) => f.product === product && String(f.id) === checkedValue('finishing'));
+  const copies = parseInt(copiesInput.value, 10) || 0;
+
+  if (product === 'banner') {
+    const size = checkedValue('banner_size');
+    const [width, height] = size === 'custom'
+      ? [parseFloat($('banner-width').value) || 0, parseFloat($('banner-height').value) || 0]
+      : size.split('x').map(Number);
+    return {
+      product,
+      width: roundTenth(width),
+      height: roundTenth(height),
+      material: bannerMaterials.find((m) => String(m.id) === checkedValue('material')),
+      finishing,
+      copies,
+    };
+  }
+
   const size = checkedValue('paper_size');
   const colour = checkedValue('colour_mode');
-  const sides = checkedValue('sides');
   return {
+    product,
     size,
     colour,
-    sides,
+    sides: checkedValue('sides'),
     paper: paperPrices.find((p) => p.paper_size === size && p.colour_mode === colour),
     paperType: paperTypes.find((t) => String(t.id) === checkedValue('paper_type')),
-    finishing: finishingOptions.find((f) => String(f.id) === checkedValue('finishing')),
+    finishing,
     pages: parseInt(pagesInput.value, 10) || 0,
-    copies: parseInt(copiesInput.value, 10) || 0,
+    copies,
   };
 }
 
-function calculatePrice({ paper, paperType, finishing, pages, copies }) {
-  const perPage = (paper ? Number(paper.price_per_page) : 0)
-    + (paperType ? Number(paperType.extra_per_page) : 0);
-  const printing = paper ? perPage * pages * copies : 0;
-  const finishingCost = finishing ? Number(finishing.price_per_copy) * copies : 0;
+function calculatePrice(sel) {
+  const finishingCost = sel.finishing ? Number(sel.finishing.price_per_copy) * sel.copies : 0;
+
+  if (sel.product === 'banner') {
+    const area = sel.width * sel.height;
+    const printing = sel.material ? area * Number(sel.material.price_per_sqft) * sel.copies : 0;
+    return { area, printing, finishingCost, total: printing + finishingCost };
+  }
+
+  const perPage = (sel.paper ? Number(sel.paper.price_per_page) : 0)
+    + (sel.paperType ? Number(sel.paperType.extra_per_page) : 0);
+  const printing = sel.paper ? perPage * sel.pages * sel.copies : 0;
   return { perPage, printing, finishingCost, total: printing + finishingCost };
+}
+
+function plural(n, word, many = word + 's') {
+  return `${n} ${n === 1 ? word : many}`;
 }
 
 function updateSummary() {
   const sel = getSelection();
   const price = calculatePrice(sel);
-  const pageWord = sel.pages === 1 ? 'page' : 'pages';
-  const copyWord = sel.copies === 1 ? 'copy' : 'copies';
+  const finishingText = sel.finishing ? `${sel.finishing.name}: ${formatRM(price.finishingCost)}` : '–';
+  let rows;
 
-  $('sum-paper').textContent = [sel.size, sel.paperType?.name].filter(Boolean).join(' · ') || '–';
-  $('sum-colour').textContent = COLOUR_LABEL[sel.colour] || '–';
-  $('sum-sides').textContent = SIDES_LABEL[sel.sides] || '–';
-  $('sum-printing').textContent = sel.paper
-    ? `${sel.pages} ${pageWord} × ${sel.copies} ${copyWord} = ${formatRM(price.printing)}`
-    : '–';
-  $('sum-finishing').textContent = sel.finishing
-    ? `${sel.finishing.name}: ${formatRM(price.finishingCost)}`
-    : '–';
+  if (sel.product === 'banner') {
+    rows = [
+      ['Size', sel.width && sel.height ? `${feet(sel.width)} × ${feet(sel.height)} ft (${feet(roundTenth(price.area))} sq ft)` : '–'],
+      ['Material', sel.material?.name || '–'],
+      ['Printing', sel.material
+        ? `${feet(roundTenth(price.area))} sq ft × ${plural(sel.copies, 'banner')} = ${formatRM(price.printing)}`
+        : '–'],
+      ['Finishing', finishingText],
+    ];
+  } else {
+    rows = [
+      ['Paper', [sel.size, sel.paperType?.name].filter(Boolean).join(' · ') || '–'],
+      ['Colour', COLOUR_LABEL[sel.colour] || '–'],
+      ['Sides', SIDES_LABEL[sel.sides] || '–'],
+      ['Printing', sel.paper
+        ? `${plural(sel.pages, 'page')} × ${plural(sel.copies, 'copy', 'copies')} = ${formatRM(price.printing)}`
+        : '–'],
+      ['Finishing', finishingText],
+    ];
+  }
+
+  $('summary-list').innerHTML = rows
+    .map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
   $('sum-total').textContent = formatRM(price.total);
   $('mobile-total-value').textContent = formatRM(price.total);
   $('type-help').textContent = sel.paperType?.description || '';
+  $('material-help').textContent = sel.material?.description || '';
   $('finishing-help').textContent = sel.finishing?.description || '';
 }
 
@@ -177,18 +296,24 @@ async function countPdfPages(file) {
   return pdf.numPages;
 }
 
+function fileProblem(file) {
+  const config = PRODUCTS[currentProduct()];
+  if (!config.exts.includes(fileExtension(file.name))) {
+    return `This file type can't be used here. Please upload: ${config.typesText}.`;
+  }
+  if (file.size > config.maxMb * 1024 * 1024) {
+    return `This file is larger than ${config.maxMb} MB. Please compress it or contact the shop.`;
+  }
+  return null;
+}
+
 async function handleFile(file) {
   hideError();
   if (!file) return;
 
-  const ext = fileExtension(file.name);
-  if (!MIME_BY_EXT[ext]) {
-    showError('This file type is not supported. Please upload a PDF, Word, PowerPoint, JPG or PNG file.');
-    clearFile();
-    return;
-  }
-  if (file.size > MAX_FILE_MB * 1024 * 1024) {
-    showError(`This file is larger than ${MAX_FILE_MB} MB. Please compress it or contact the shop.`);
+  const problem = fileProblem(file);
+  if (problem) {
+    showError(problem);
     clearFile();
     return;
   }
@@ -198,6 +323,9 @@ async function handleFile(file) {
   $('file-chip').hidden = false;
   dropzone.hidden = true;
 
+  if (currentProduct() !== 'document') return;
+
+  const ext = fileExtension(file.name);
   if (ext === 'pdf') {
     pagesHint.textContent = 'Counting pages…';
     try {
@@ -241,12 +369,18 @@ function validate() {
   const sel = getSelection();
   const name = $('name').value.trim();
   const phone = $('phone').value.trim();
+  const isBanner = sel.product === 'banner';
+  const outOfRange = (n) => n < 1 || n > 50;
 
   const problems = [
     [!selectedFile, fileInput, 'Please upload the file you want printed.'],
-    [sel.pages < 1 || sel.pages > 2000, pagesInput, 'Number of pages must be between 1 and 2000.'],
-    [sel.copies < 1 || sel.copies > 500, copiesInput, 'Number of copies must be between 1 and 500.'],
-    [!sel.paper || !sel.paperType, $('size-options'), 'Please choose a paper size, type and colour.'],
+    [selectedFile && fileProblem(selectedFile), fileInput, selectedFile && fileProblem(selectedFile)],
+    [!isBanner && (sel.pages < 1 || sel.pages > 2000), pagesInput, 'Number of pages must be between 1 and 2000.'],
+    [sel.copies < 1 || sel.copies > 500, copiesInput, 'Quantity must be between 1 and 500.'],
+    [!isBanner && (!sel.paper || !sel.paperType), $('size-options'), 'Please choose a paper size, type and colour.'],
+    [isBanner && outOfRange(sel.width), $('banner-width'), 'Banner width must be between 1 and 50 feet.'],
+    [isBanner && outOfRange(sel.height), $('banner-height'), 'Banner height must be between 1 and 50 feet.'],
+    [isBanner && !sel.material, $('material-options'), 'Please choose a banner material.'],
     [name.length < 2, $('name'), 'Please enter your name.'],
     [!/^[0-9+ -]{9,15}$/.test(phone), $('phone'), 'Please enter a valid phone number, e.g. 012-345 6789.'],
   ];
@@ -264,6 +398,36 @@ function validate() {
 
 function safeFileName(name) {
   return name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
+}
+
+function orderRequest(data, path) {
+  const common = {
+    p_customer_name: data.name,
+    p_phone: data.phone,
+    p_file_path: path,
+    p_file_name: selectedFile.name,
+    p_copies: data.copies,
+    p_finishing_id: data.finishing ? data.finishing.id : null,
+    p_notes: $('notes').value.trim(),
+  };
+
+  if (data.product === 'banner') {
+    return ['submit_banner_order', {
+      ...common,
+      p_width_ft: data.width,
+      p_height_ft: data.height,
+      p_material_id: data.material.id,
+    }];
+  }
+
+  return ['submit_order', {
+    ...common,
+    p_email: '',
+    p_page_count: data.pages,
+    p_paper_price_id: data.paper.id,
+    p_paper_type_id: data.paperType.id,
+    p_sides: data.sides,
+  }];
 }
 
 async function submitOrder(event) {
@@ -285,20 +449,8 @@ async function submitOrder(event) {
     if (upload.error) throw new Error('File upload failed: ' + upload.error.message);
 
     submitBtn.textContent = 'Submitting order…';
-    const { data: result, error } = await supabase.rpc('submit_order', {
-      p_customer_name: data.name,
-      p_phone: data.phone,
-      p_email: '',
-      p_file_path: path,
-      p_file_name: selectedFile.name,
-      p_page_count: data.pages,
-      p_copies: data.copies,
-      p_paper_price_id: data.paper.id,
-      p_paper_type_id: data.paperType.id,
-      p_sides: data.sides,
-      p_finishing_id: data.finishing ? data.finishing.id : null,
-      p_notes: $('notes').value.trim(),
-    });
+    const [fn, params] = orderRequest(data, path);
+    const { data: result, error } = await supabase.rpc(fn, params);
     if (error) throw new Error(error.message);
 
     showSuccess(result.tracking_code, result.total_price);
@@ -323,8 +475,15 @@ function showSuccess(code, total) {
 }
 
 ['input', 'change'].forEach((type) => form.addEventListener(type, (e) => {
+  if (e.target === fileInput) return;
+  if (e.target.name === 'product') {
+    hideError();
+    applyProduct();
+    return;
+  }
   if (e.target.name === 'paper_size') updateColourAvailability();
-  if (e.target !== fileInput) updateSummary();
+  if (e.target.name === 'banner_size') updateBannerCustom();
+  updateSummary();
 }));
 
 fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
@@ -347,7 +506,9 @@ $('copy-code').addEventListener('click', async () => {
   }
 });
 
-renderFixedOptions();
+const startProduct = new URLSearchParams(location.search).get('type') === 'banner' ? 'banner' : 'document';
+renderFixedOptions(startProduct);
+applyProduct();
 
 if (!isConfigured) {
   showSetupBanner();

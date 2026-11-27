@@ -76,7 +76,20 @@ function render(order) {
   `).join('');
 
   const finishing = order.finishing && order.finishing !== 'None' ? order.finishing : 'No finishing';
-  const paper = [order.paper_size, order.paper_type, COLOUR_LABEL[order.colour_mode]].filter(Boolean).join(' · ');
+  const details = order.product === 'banner'
+    ? [
+      ['Product', 'Banner'],
+      ['Size', `${Number(order.width_ft)} × ${Number(order.height_ft)} ft`],
+      ['Material', order.material],
+      ['Quantity', order.copies],
+    ]
+    : [
+      ['Pages × copies', `${order.page_count} × ${order.copies}`],
+      ['Paper', [order.paper_size, order.paper_type, COLOUR_LABEL[order.colour_mode]].filter(Boolean).join(' · ')],
+      ['Sides', SIDES_LABEL[order.sides] || order.sides],
+    ];
+  const detailRows = [['File', order.file_name], ...details, ['Finishing', finishing]]
+    .map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
 
   resultEl.innerHTML = `
     <section class="card" aria-labelledby="result-code">
@@ -94,11 +107,7 @@ function render(order) {
     <section class="card" aria-labelledby="details-title">
       <h2 id="details-title" class="card-title">Order details</h2>
       <dl class="details-grid">
-        <div><dt>File</dt><dd>${escapeHtml(order.file_name)}</dd></div>
-        <div><dt>Pages × copies</dt><dd>${order.page_count} × ${order.copies}</dd></div>
-        <div><dt>Paper</dt><dd>${escapeHtml(paper)}</dd></div>
-        <div><dt>Sides</dt><dd>${escapeHtml(SIDES_LABEL[order.sides] || order.sides)}</dd></div>
-        <div><dt>Finishing</dt><dd>${escapeHtml(finishing)}</dd></div>
+        ${detailRows}
         <div><dt>Total (pay at pickup)</dt><dd>${formatRM(order.total_price)}</dd></div>
         <div><dt>Ordered</dt><dd>${formatDate(order.created_at)}</dd></div>
       </dl>

@@ -37,10 +37,11 @@ async function loadOrders() {
   const { data, error } = await supabase
     .from('orders')
     .select(`
-      id, tracking_code, customer_name, phone, file_path, file_name,
-      page_count, copies, sides, notes, total_price, status, created_at,
+      id, tracking_code, product, customer_name, phone, file_path, file_name,
+      page_count, copies, sides, width_ft, height_ft, notes, total_price, status, created_at,
       paper:paper_prices ( paper_size, colour_mode ),
       paper_type:paper_types ( name ),
+      material:banner_materials ( name ),
       finishing:finishing_options ( name )
     `)
     .order('created_at', { ascending: false })
@@ -94,14 +95,23 @@ function render() {
 }
 
 function rowHtml(o) {
-  const specs = [
-    `${o.page_count} pages × ${o.copies}`,
-    o.paper?.paper_size,
-    o.paper_type?.name,
-    COLOUR_LABEL[o.paper?.colour_mode],
-    SIDES_LABEL[o.sides],
-    o.finishing && o.finishing.name !== 'None' ? o.finishing.name : null,
-  ].filter(Boolean).join(' · ');
+  const finishing = o.finishing && o.finishing.name !== 'None' ? o.finishing.name : null;
+  const isBanner = o.product === 'banner';
+  const specs = (isBanner
+    ? [
+      `${Number(o.width_ft)} × ${Number(o.height_ft)} ft`,
+      o.material?.name,
+      `× ${o.copies}`,
+      finishing,
+    ]
+    : [
+      `${o.page_count} pages × ${o.copies}`,
+      o.paper?.paper_size,
+      o.paper_type?.name,
+      COLOUR_LABEL[o.paper?.colour_mode],
+      SIDES_LABEL[o.sides],
+      finishing,
+    ]).filter(Boolean).join(' · ');
 
   const options = Object.entries(STATUS).map(([value, info]) =>
     `<option value="${value}" ${value === o.status ? 'selected' : ''}>${escapeHtml(info.label)}</option>`).join('');
@@ -120,6 +130,7 @@ function rowHtml(o) {
         <div class="small"><a href="tel:${escapeHtml(o.phone.replace(/[^0-9+]/g, ''))}">${escapeHtml(o.phone)}</a></div>
       </td>
       <td>
+        ${isBanner ? '<span class="badge product-banner">Banner</span>' : ''}
         <div class="file-name">${escapeHtml(o.file_name)}</div>
         <div class="specs">${escapeHtml(specs)}</div>
         ${o.notes ? `<div class="specs"><strong>Note:</strong> ${escapeHtml(o.notes)}</div>` : ''}

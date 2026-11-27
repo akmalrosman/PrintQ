@@ -40,15 +40,21 @@
         <form class="card form-grid" id="order-form" novalidate>
           <div id="form-error" class="alert alert-error" role="alert" hidden></div>
 
-          <h2 class="form-section-title">1. Your file</h2>
+          <h2 class="form-section-title">1. What do you want to print?</h2>
+
+          <fieldset class="field">
+            <legend class="visually-hidden">Product</legend>
+            <div class="choice-group" id="product-options"></div>
+          </fieldset>
+
+          <h2 class="form-section-title">2. Your file</h2>
 
           <div class="field">
             <label for="file">Upload file <span class="req">*</span></label>
             <div class="dropzone" id="dropzone">
-              <input type="file" id="file" name="file" required
-                     accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png">
+              <input type="file" id="file" name="file" required>
               <strong>Click to choose a file, or drag it here</strong>
-              <span class="hint">PDF, Word, PowerPoint, JPG or PNG · max 20 MB</span>
+              <span class="hint" id="file-types"></span>
             </div>
             <div class="file-chip" id="file-chip" hidden>
               <span class="name" id="file-name"></span>
@@ -57,39 +63,64 @@
           </div>
 
           <div class="form-row">
-            <div class="field">
+            <div class="field" id="pages-field">
               <label for="pages">Pages <span class="req">*</span></label>
               <input type="number" id="pages" name="pages" min="1" max="2000" value="1" required inputmode="numeric">
             </div>
             <div class="field">
-              <label for="copies">Copies</label>
+              <label for="copies" id="copies-label">Copies</label>
               <input type="number" id="copies" name="copies" min="1" max="500" value="1" required inputmode="numeric">
             </div>
           </div>
           <p class="hint field-note" id="pages-hint">PDF pages are counted for you.</p>
 
-          <h2 class="form-section-title">2. Print options</h2>
+          <h2 class="form-section-title">3. Print options</h2>
 
-          <fieldset class="field">
-            <legend>Paper size</legend>
-            <div class="choice-group" id="size-options"></div>
-          </fieldset>
+          <div class="form-grid" id="document-options">
+            <fieldset class="field">
+              <legend>Paper size</legend>
+              <div class="choice-group" id="size-options"></div>
+            </fieldset>
 
-          <fieldset class="field">
-            <legend>Paper type <span class="muted small">(gsm = paper thickness, higher is thicker)</span></legend>
-            <div class="choice-group" id="type-options"></div>
-            <p class="option-help" id="type-help" aria-live="polite"></p>
-          </fieldset>
+            <fieldset class="field">
+              <legend>Paper type <span class="muted small">(gsm = paper thickness, higher is thicker)</span></legend>
+              <div class="choice-group" id="type-options"></div>
+              <p class="option-help" id="type-help" aria-live="polite"></p>
+            </fieldset>
 
-          <fieldset class="field">
-            <legend>Colour</legend>
-            <div class="choice-group" id="colour-options"></div>
-          </fieldset>
+            <fieldset class="field">
+              <legend>Colour</legend>
+              <div class="choice-group" id="colour-options"></div>
+            </fieldset>
 
-          <fieldset class="field">
-            <legend>Sides</legend>
-            <div class="choice-group" id="sides-options"></div>
-          </fieldset>
+            <fieldset class="field">
+              <legend>Sides</legend>
+              <div class="choice-group" id="sides-options"></div>
+            </fieldset>
+          </div>
+
+          <div class="form-grid" id="banner-options" hidden>
+            <fieldset class="field">
+              <legend>Banner size <span class="muted small">(width × height, in feet)</span></legend>
+              <div class="choice-group" id="banner-size-options"></div>
+              <div class="form-row banner-custom" id="banner-custom" hidden>
+                <div class="field">
+                  <label for="banner-width">Width (ft)</label>
+                  <input type="number" id="banner-width" min="1" max="50" step="0.5" value="6" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="banner-height">Height (ft)</label>
+                  <input type="number" id="banner-height" min="1" max="50" step="0.5" value="3" inputmode="decimal">
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="field">
+              <legend>Material</legend>
+              <div class="choice-group" id="material-options"></div>
+              <p class="option-help" id="material-help" aria-live="polite"></p>
+            </fieldset>
+          </div>
 
           <fieldset class="field">
             <legend>Finishing</legend>
@@ -97,7 +128,7 @@
             <p class="option-help" id="finishing-help" aria-live="polite"></p>
           </fieldset>
 
-          <h2 class="form-section-title">3. Your details</h2>
+          <h2 class="form-section-title">4. Your details</h2>
 
           <div class="form-row">
             <div class="field">
@@ -112,7 +143,7 @@
 
           <div class="field">
             <label for="notes">Notes for the shop <span class="muted">(optional)</span></label>
-            <textarea id="notes" name="notes" maxlength="500" placeholder="e.g. print pages 1–10 only"></textarea>
+            <textarea id="notes" name="notes" maxlength="500" placeholder="e.g. print pages 1–10 only, or banner needed by Friday"></textarea>
           </div>
 
           <button type="submit" class="btn btn-primary btn-block" id="submit-btn">Submit order</button>
@@ -121,13 +152,7 @@
 
         <aside class="card summary" aria-labelledby="summary-title">
           <h2 id="summary-title" class="card-title">Price summary</h2>
-          <dl>
-            <div><dt>Paper</dt><dd id="sum-paper">–</dd></div>
-            <div><dt>Colour</dt><dd id="sum-colour">–</dd></div>
-            <div><dt>Sides</dt><dd id="sum-sides">–</dd></div>
-            <div><dt>Printing</dt><dd id="sum-printing">–</dd></div>
-            <div><dt>Finishing</dt><dd id="sum-finishing">–</dd></div>
-          </dl>
+          <dl id="summary-list"></dl>
           <div class="total">
             <span>Estimated total</span>
             <strong id="sum-total" aria-live="polite">RM 0.00</strong>

@@ -25,7 +25,8 @@ using (
     ('Document Printing',    'Notes, assignments and reports in B&W or colour.', 1),
     ('Poster & A3 Printing', 'Posters, charts and large prints.',                2),
     ('Binding',              'Tape or comb binding for reports and theses.',     3),
-    ('Photocopy & Scanning', 'Walk-in service at the counter.',                  4)
+    ('Banner Printing',      'Vinyl and canvas banners in any size.',            4),
+    ('Photocopy & Scanning', 'Walk-in service at the counter.',                  5)
   ) as t(name, description, sort_order)
 ) as v
 on s.name = v.name
@@ -48,10 +49,20 @@ insert into public.paper_types (name, description, extra_per_page, sort_order) v
 on conflict (name) do update set
   description = excluded.description, extra_per_page = excluded.extra_per_page, sort_order = excluded.sort_order;
 
-insert into public.finishing_options (name, description, price_per_copy, sort_order) values
-  ('None',          'Loose pages with no binding.',                                         0.00, 1),
-  ('Staple',        'One staple in the top-left corner. Best for short documents.',         0.20, 2),
-  ('Tape binding',  'Spine sealed with tape and a clear front cover. Best for reports.',    2.00, 3),
-  ('Comb binding',  'Plastic comb spine, pages open flat. Best for theses and manuals.',    3.50, 4)
+insert into public.banner_materials (name, description, price_per_sqft, sort_order) values
+  ('Vinyl',        'Strong and waterproof. Best for outdoor banners and events.',   1.50, 1),
+  ('Glossy vinyl', 'Shiny finish with bright colours. Best for indoor displays.',   2.00, 2),
+  ('Canvas',       'Matte fabric look. Best for exhibitions and decoration.',       3.50, 3)
 on conflict (name) do update set
+  description = excluded.description, price_per_sqft = excluded.price_per_sqft, sort_order = excluded.sort_order;
+
+insert into public.finishing_options (product, name, description, price_per_copy, sort_order) values
+  ('document', 'None',          'Loose pages with no binding.',                                        0.00, 1),
+  ('document', 'Staple',        'One staple in the top-left corner. Best for short documents.',        0.20, 2),
+  ('document', 'Tape binding',  'Spine sealed with tape and a clear front cover. Best for reports.',   2.00, 3),
+  ('document', 'Comb binding',  'Plastic comb spine, pages open flat. Best for theses and manuals.',   3.50, 4),
+  ('banner',   'None',          'Plain banner with no fittings.',                                      0.00, 1),
+  ('banner',   'Eyelets',       'Metal rings around the edges for tying or hanging with rope.',        5.00, 2),
+  ('banner',   'Wooden rods',   'Wooden rods at the top and bottom so the banner hangs flat.',        12.00, 3)
+on conflict (product, name) do update set
   description = excluded.description, price_per_copy = excluded.price_per_copy, sort_order = excluded.sort_order;

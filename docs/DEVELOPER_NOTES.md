@@ -36,6 +36,7 @@ Level Security (RLS) rules and two database functions.
 erDiagram
     PAPER_PRICES ||--o{ ORDERS : "priced by"
     PAPER_TYPES ||--o{ ORDERS : "printed on"
+    BANNER_MATERIALS ||--o{ ORDERS : "banner made of"
     FINISHING_OPTIONS |o--o{ ORDERS : "finished with"
     ORDERS ||--|{ ORDER_STATUS_HISTORY : "has"
     AUTH_USERS ||--o| ADMINS : "is"
@@ -69,8 +70,15 @@ erDiagram
         numeric extra_per_page
         bool is_active
     }
+    BANNER_MATERIALS {
+        bigint id PK
+        text name UK
+        numeric price_per_sqft
+        bool is_active
+    }
     FINISHING_OPTIONS {
         bigint id PK
+        text product
         text name
         numeric price_per_copy
         bool is_active
@@ -82,6 +90,7 @@ erDiagram
     ORDERS {
         uuid id PK
         text tracking_code UK
+        text product
         text customer_name
         text phone
         text file_path
@@ -89,6 +98,9 @@ erDiagram
         int copies
         bigint paper_price_id FK
         bigint paper_type_id FK
+        bigint banner_material_id FK
+        numeric width_ft
+        numeric height_ft
         text sides
         bigint finishing_id FK
         numeric total_price
@@ -113,6 +125,7 @@ erDiagram
 | Feature | How it works | File |
 |---|---|---|
 | Instant price calculator | Every time an option changes, JavaScript recalculates `(price per page + paper type extra) × pages × copies + finishing × copies` | `assets/js/order.js` |
+| Documents or banners | The Order page starts with a Documents / Banner choice. Banner orders use size presets (5×2, 6×3, 8×4 ft or custom), a material priced per square foot and banner finishing. Price: `width × height × price per sq ft × quantity + finishing × quantity`. `order.html?type=banner` opens the page in banner mode | `order.js`, `submit_banner_order()` in `schema.sql` |
 | One-tap options | Paper size, paper type, colour, sides and finishing are buttons (one tap each) with the extra price shown on the button. A total bar stays at the bottom of the screen on phones | `order.html`, `order.js` |
 | Option pictures and explanations | Each option button has a small drawn picture (SVG). The picture is chosen by keywords in the option name, e.g. "comb", "tape", "gloss" or "gsm", so the shop can rename options without changing code. Under Paper type and Finishing, the selected option's description from the database is shown | `assets/js/icons.js`, `order.js` |
 | Automatic PDF page count | The pdf.js library (loaded only when a PDF is chosen) reads the file in the browser and counts the pages | `order.js → countPdfPages()` |
@@ -153,6 +166,9 @@ erDiagram
 | FR11 | Staff can download the customer's file | Functional | File downloads through a temporary link |
 | FR12 | Dashboard shows new orders in real time | Functional | New order appears with an alert and a sound without a refresh |
 | FR13 | Customer can choose a paper type (material) | Functional | Paper type is saved with the order and its extra cost is included in the total |
+| FR14 | Customer can order a banner with a preset or custom size | Functional | Width and height (1–50 ft) are saved and the price uses the area in square feet |
+| FR15 | Customer can choose a banner material and banner finishing | Functional | Material price per sq ft and finishing price are included in the total |
+| FR16 | Banner orders appear on the Track page and staff dashboard | Functional | Banner size, material and finishing are shown, with a "Banner" label on the dashboard |
 | NFR01 | Website supports mobile display | Non-functional | All pages usable at 375 px width with no horizontal scrolling |
 | NFR02 | Good performance | Non-functional | Lighthouse Performance ≥ 85 on Home page (mobile) |
 | NFR03 | Accessibility | Non-functional | No errors in WAVE. Lighthouse Accessibility ≥ 90 |
