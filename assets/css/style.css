@@ -284,8 +284,6 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 }
 .file-chip .name { font-weight: 700; overflow-wrap: anywhere; }
 
-.checkbox { display: flex; gap: 10px; align-items: flex-start; font-size: .93rem; }
-.checkbox input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
 
 .page-head { padding: 44px 0 24px; }
 .order-layout { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
@@ -299,7 +297,6 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   display: flex; justify-content: space-between; align-items: baseline;
 }
 .summary .total strong { font-size: 1.9rem; font-weight: 800; color: var(--brand); }
-.summary-note { margin: 12px 0 0; }
 .mobile-total { display: none; }
 .form-section-title { font-size: 1rem; margin: 6px 0 -4px; padding-top: 8px; border-top: 1px solid var(--line); }
 .form-section-title:first-child { border-top: 0; padding-top: 0; }

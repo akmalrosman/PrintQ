@@ -66,7 +66,6 @@ export async function loadShop() {
     if (!value) return;
     if (field === 'phone') el.href = 'tel:' + value.replace(/[^0-9+]/g, '');
     if (field === 'whatsapp') el.href = 'https://wa.me/' + value.replace(/[^0-9]/g, '');
-    if (field === 'email') el.href = 'mailto:' + value;
   });
 
   if (data.shop_name && document.title.includes('PrintQ')) {

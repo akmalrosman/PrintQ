@@ -60,10 +60,12 @@ printq/
 │       └── admin.js          Dashboard logic
 ├── supabase/
 │   ├── schema.sql            Database: tables, security rules, functions, storage
-│   ├── seed.sql              Shop details and prices (sample data for now)
-│   └── update-paper-type.sql One-time update that adds paper type to an older database
+│   └── seed.sql              Shop details and prices (sample data for now)
 ├── docs/
 │   └── DEVELOPER_NOTES.md    How it works, ERD, requirements, SQA plan, Q&A prep
+├── vercel.json               Vercel hosting settings (security headers)
+├── .vercelignore             Files Vercel does not publish (SQL, docs, README)
+├── .gitignore                Files git does not track
 └── README.md                 This file
 ```
 
