@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track Order | PrintQ</title>
+  <meta name="description" content="Enter your tracking code to see the live status of your print order.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="PrintQ home">
+        <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Print<b>Q</b></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="order.html">Order Print</a>
+        <a href="track.html" aria-current="page">Track Order</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container narrow">
+      <div class="page-head">
+        <p class="eyebrow">Order status</p>
+        <h1>Track your order</h1>
+        <p class="lead">Enter the tracking code you received when you placed your order.</p>
+      </div>
+
+      <form class="card" id="track-form" novalidate>
+        <label for="code" class="visually-hidden">Tracking code</label>
+        <div class="track-form">
+          <input type="text" id="code" name="code" placeholder="PQ-XXXXXX" maxlength="12"
+                 autocomplete="off" spellcheck="false" required>
+          <button type="submit" class="btn btn-primary" id="track-btn">Track order</button>
+        </div>
+      </form>
+
+      <div id="track-message" role="status" aria-live="polite"></div>
+      <div id="track-result" class="track-result" hidden></div>
+    </div>
+  </main>
+
+  <footer class="site-footer compact">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© <span data-year></span> <span data-shop="shop_name">PrintQ</span> · <a data-shop-href="whatsapp" href="#" target="_blank" rel="noopener">WhatsApp us</a></span>
+        <a href="admin/login.html">Staff login</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/track.js"></script>
+</body>
+</html>

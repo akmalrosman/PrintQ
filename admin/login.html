@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff Login | PrintQ</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="admin-body">
+  <main id="main" class="auth-wrap">
+    <div class="auth-card">
+      <a class="logo" href="../index.html">
+        <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Print<b>Q</b></span>
+      </a>
+      <form class="card form-grid" id="login-form" novalidate>
+        <div>
+          <h1>Staff login</h1>
+          <p class="muted small no-margin">For shop staff only. Customers do not need an account.</p>
+        </div>
+        <div id="login-error" class="alert alert-error" role="alert" hidden></div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="login-btn">Log in</button>
+      </form>
+      <p class="small auth-back"><a href="../index.html">← Back to website</a></p>
+    </div>
+  </main>
+  <script type="module" src="../assets/js/admin-login.js"></script>
+</body>
+</html>

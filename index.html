@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrintQ | Order printing online</title>
+  <meta name="description" content="Upload your file, see the price instantly and track your print order until it is ready for pickup.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="PrintQ home">
+        <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Print<b>Q</b></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="order.html">Order Print</a>
+        <a href="track.html">Track Order</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <p class="eyebrow" data-shop="shop_name">Your local print shop</p>
+          <h1>Skip the queue. Order your printing online.</h1>
+          <p class="lead">Upload your file, see the price instantly and collect when it's ready.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="order.html">Start an order</a>
+            <a class="btn btn-ghost" href="track.html">Track my order</a>
+          </div>
+        </div>
+
+        <figure class="hero-card">
+          <div class="card mini-order" aria-hidden="true">
+            <div class="row"><span class="muted small">Tracking code</span><span class="badge status-ready">Ready for pickup</span></div>
+            <div class="code">PQ-XXXXXX</div>
+            <div class="mini-steps"><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+            <div class="row"><span class="muted">Your_Document.pdf</span><span>48 pages</span></div>
+            <div class="row"><span class="muted">A4 · Colour · Comb binding</span><strong>RM 27.50</strong></div>
+          </div>
+          <figcaption class="small muted">Example: what you see when you track your order</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">Order in 3 easy steps</h2>
+        </div>
+        <div class="steps-grid">
+          <div class="card">
+            <div class="step-num">1</div>
+            <h3>Upload your file</h3>
+            <p class="muted">PDF, Word, PowerPoint or image. Choose size, colour and copies.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">2</div>
+            <h3>Check the price</h3>
+            <p class="muted">See the total instantly. Submit to get your tracking code.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">3</div>
+            <h3>Collect &amp; pay</h3>
+            <p class="muted">Track your order online. Pay at the counter when it's ready.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="services-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Services</p>
+          <h2 id="services-title">What we offer</h2>
+        </div>
+        <div class="services-grid" id="services-list" aria-live="polite">
+          <div class="card service-card skeleton"></div>
+          <div class="card service-card skeleton"></div>
+          <div class="card service-card skeleton"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="prices-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Price list</p>
+          <h2 id="prices-title">Prices</h2>
+          <p class="muted">Price is per page. A double-sided sheet counts as 2 pages.</p>
+        </div>
+        <div class="price-layout">
+          <div class="card table-wrap">
+            <table>
+              <caption class="visually-hidden">Printing price per page</caption>
+              <thead><tr><th scope="col">Printing</th><th scope="col" class="num">Black &amp; white</th><th scope="col" class="num">Colour</th></tr></thead>
+              <tbody id="price-rows"><tr><td colspan="3"><div class="skeleton"></div></td></tr></tbody>
+            </table>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <caption class="visually-hidden">Paper type extra price per page</caption>
+              <thead><tr><th scope="col">Paper type</th><th scope="col" class="num">Extra / page</th></tr></thead>
+              <tbody id="type-rows"><tr><td colspan="2"><div class="skeleton"></div></td></tr></tbody>
+            </table>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <caption class="visually-hidden">Binding and finishing price per copy</caption>
+              <thead><tr><th scope="col">Binding &amp; finishing</th><th scope="col" class="num">Per copy</th></tr></thead>
+              <tbody id="finishing-rows"><tr><td colspan="2"><div class="skeleton"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="visit-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Visit us</p>
+          <h2 id="visit-title">Collect your order</h2>
+          <p class="muted" data-shop="about"></p>
+        </div>
+        <div class="visit-grid">
+          <div class="card"><h3>Address</h3><p data-shop="address">–</p></div>
+          <div class="card"><h3>Opening hours</h3><p class="pre-line" data-shop="opening_hours">–</p></div>
+          <div class="card">
+            <h3>Contact</h3>
+            <p>Call <a data-shop-href="phone" data-shop="phone" href="#">–</a></p>
+            <p><a data-shop-href="whatsapp" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3 data-shop="shop_name">PrintQ</h3>
+          <p data-shop="tagline"></p>
+        </div>
+        <div>
+          <h3>Customers</h3>
+          <ul><li><a href="order.html">Order print</a></li><li><a href="track.html">Track order</a></li></ul>
+        </div>
+        <div>
+          <h3>Contact</h3>
+          <ul><li><a data-shop-href="phone" data-shop="phone" href="#">Phone</a></li><li><a data-shop-href="whatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a></li></ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year></span> <span data-shop="shop_name">PrintQ</span></span>
+        <a href="admin/login.html">Staff login</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/home.js"></script>
+</body>
+</html>

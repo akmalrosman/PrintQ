@@ -1,0 +1,7 @@
+# Claude Code settings (personal, not part of the website)
+.claude/
+
+# Editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db

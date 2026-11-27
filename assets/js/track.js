@@ -1,0 +1,151 @@
+import {
+  supabase, isConfigured, loadShop, showSetupBanner, formatRM, formatDate,
+  escapeHtml, statusBadge, STATUS, STATUS_FLOW, COLOUR_LABEL, SIDES_LABEL,
+} from './common.js';
+
+const REFRESH_SECONDS = 15;
+
+const form = document.getElementById('track-form');
+const codeInput = document.getElementById('code');
+const trackBtn = document.getElementById('track-btn');
+const messageEl = document.getElementById('track-message');
+const resultEl = document.getElementById('track-result');
+
+let refreshTimer = null;
+let currentCode = null;
+
+function normaliseCode(value) {
+  let code = value.trim().toUpperCase().replace(/\s+/g, '');
+  if (/^[A-Z0-9]{6}$/.test(code)) code = 'PQ-' + code;
+  return code;
+}
+
+function showMessage(html, type = 'info') {
+  messageEl.innerHTML = html ? `<div class="alert alert-${type}">${html}</div>` : '';
+}
+
+async function track(code, { silent = false } = {}) {
+  if (!silent) {
+    trackBtn.disabled = true;
+    trackBtn.textContent = 'Checking…';
+    showMessage('');
+  }
+
+  const { data, error } = await supabase.rpc('track_order', { p_code: code });
+
+  trackBtn.disabled = false;
+  trackBtn.textContent = 'Track order';
+
+  if (error) {
+    if (!silent) showMessage('We could not check your order right now. Please try again.', 'error');
+    return;
+  }
+  if (!data) {
+    stopRefresh();
+    resultEl.hidden = true;
+    showMessage(`No order found for <strong>${escapeHtml(code)}</strong>. Please check the code and try again.`, 'warning');
+    return;
+  }
+
+  currentCode = code;
+  render(data);
+  history.replaceState(null, '', `?code=${encodeURIComponent(code)}`);
+
+  const finished = data.status === 'collected' || data.status === 'cancelled';
+  if (finished) stopRefresh(); else startRefresh();
+}
+
+function render(order) {
+  const info = STATUS[order.status] || { label: order.status, message: '' };
+  const currentIndex = STATUS_FLOW.indexOf(order.status);
+
+  const stepper = order.status === 'cancelled'
+    ? ''
+    : `<ol class="stepper" aria-label="Order progress">
+        ${STATUS_FLOW.map((s, i) => {
+          const state = i < currentIndex || (i === currentIndex && s === 'collected')
+            ? 'done' : i === currentIndex ? 'current' : '';
+          const mark = state === 'done' ? '✓' : i + 1;
+          const aria = state === 'current' ? ' aria-current="step"' : '';
+          return `<li class="${state}"${aria}><span class="dot" aria-hidden="true">${mark}</span>${escapeHtml(STATUS[s].label)}</li>`;
+        }).join('')}
+      </ol>`;
+
+  const historyItems = (order.history || []).slice().reverse().map((h) => `
+    <li>${statusBadge(h.status)}<time datetime="${escapeHtml(h.changed_at)}">${formatDate(h.changed_at)}</time></li>
+  `).join('');
+
+  const finishing = order.finishing && order.finishing !== 'None' ? order.finishing : 'No finishing';
+  const paper = [order.paper_size, order.paper_type, COLOUR_LABEL[order.colour_mode]].filter(Boolean).join(' · ');
+
+  resultEl.innerHTML = `
+    <section class="card" aria-labelledby="result-code">
+      <div class="track-head">
+        <p class="code" id="result-code">${escapeHtml(order.tracking_code)}</p>
+        ${statusBadge(order.status)}
+      </div>
+      ${stepper}
+      <p class="status-message">${escapeHtml(info.message)}</p>
+      ${order.status === 'collected' || order.status === 'cancelled' ? '' : `
+        <p class="refresh-note"><span class="live-dot" aria-hidden="true"></span>
+        Updates automatically. Last checked ${new Date().toLocaleTimeString('en-MY')}.</p>`}
+    </section>
+
+    <section class="card" aria-labelledby="details-title">
+      <h2 id="details-title" class="card-title">Order details</h2>
+      <dl class="details-grid">
+        <div><dt>File</dt><dd>${escapeHtml(order.file_name)}</dd></div>
+        <div><dt>Pages × copies</dt><dd>${order.page_count} × ${order.copies}</dd></div>
+        <div><dt>Paper</dt><dd>${escapeHtml(paper)}</dd></div>
+        <div><dt>Sides</dt><dd>${escapeHtml(SIDES_LABEL[order.sides] || order.sides)}</dd></div>
+        <div><dt>Finishing</dt><dd>${escapeHtml(finishing)}</dd></div>
+        <div><dt>Total (pay at pickup)</dt><dd>${formatRM(order.total_price)}</dd></div>
+        <div><dt>Ordered</dt><dd>${formatDate(order.created_at)}</dd></div>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="history-title">
+      <h2 id="history-title" class="card-title">Status history</h2>
+      <ul class="timeline">${historyItems}</ul>
+    </section>`;
+  resultEl.hidden = false;
+}
+
+function startRefresh() {
+  stopRefresh();
+  refreshTimer = setInterval(() => {
+    if (document.visibilityState === 'visible' && currentCode) track(currentCode, { silent: true });
+  }, REFRESH_SECONDS * 1000);
+}
+
+function stopRefresh() {
+  clearInterval(refreshTimer);
+  refreshTimer = null;
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const code = normaliseCode(codeInput.value);
+  if (!/^PQ-[A-Z0-9]{6}$/.test(code)) {
+    showMessage('Tracking codes look like <strong>PQ-7K3M9X</strong>. Please check your code.', 'warning');
+    codeInput.setAttribute('aria-invalid', 'true');
+    return;
+  }
+  codeInput.removeAttribute('aria-invalid');
+  codeInput.value = code;
+  track(code);
+});
+
+if (!isConfigured) {
+  showSetupBanner();
+  trackBtn.disabled = true;
+} else {
+  loadShop();
+  const fromUrl = new URLSearchParams(location.search).get('code');
+  if (fromUrl) {
+    codeInput.value = normaliseCode(fromUrl);
+    track(codeInput.value);
+  } else {
+    codeInput.focus();
+  }
+}

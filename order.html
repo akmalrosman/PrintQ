@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Print | PrintQ</title>
+  <meta name="description" content="Upload your file, choose your print options and see the price instantly.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="PrintQ home">
+        <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Print<b>Q</b></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="order.html" aria-current="page">Order Print</a>
+        <a href="track.html">Track Order</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="page-head">
+        <p class="eyebrow">New order</p>
+        <h1>Order your printing</h1>
+        <p class="lead">Upload your file and pick your options. The price updates as you go.</p>
+      </div>
+
+      <div class="order-layout" id="order-view">
+        <form class="card form-grid" id="order-form" novalidate>
+          <div id="form-error" class="alert alert-error" role="alert" hidden></div>
+
+          <h2 class="form-section-title">1. Your file</h2>
+
+          <div class="field">
+            <label for="file">Upload file <span class="req">*</span></label>
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="file" name="file" required
+                     accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png">
+              <strong>Click to choose a file, or drag it here</strong>
+              <span class="hint">PDF, Word, PowerPoint, JPG or PNG · max 20 MB</span>
+            </div>
+            <div class="file-chip" id="file-chip" hidden>
+              <span class="name" id="file-name"></span>
+              <button type="button" class="btn btn-ghost btn-sm" id="file-clear">Change</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="pages">Pages <span class="req">*</span></label>
+              <input type="number" id="pages" name="pages" min="1" max="2000" value="1" required inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="copies">Copies</label>
+              <input type="number" id="copies" name="copies" min="1" max="500" value="1" required inputmode="numeric">
+            </div>
+          </div>
+          <p class="hint field-note" id="pages-hint">PDF pages are counted for you.</p>
+
+          <h2 class="form-section-title">2. Print options</h2>
+
+          <fieldset class="field">
+            <legend>Paper size</legend>
+            <div class="choice-group" id="size-options"></div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Paper type <span class="muted small">(gsm = paper thickness, higher is thicker)</span></legend>
+            <div class="choice-group" id="type-options"></div>
+            <p class="option-help" id="type-help" aria-live="polite"></p>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Colour</legend>
+            <div class="choice-group" id="colour-options"></div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Sides</legend>
+            <div class="choice-group" id="sides-options"></div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Finishing</legend>
+            <div class="choice-group" id="finishing-options"></div>
+            <p class="option-help" id="finishing-help" aria-live="polite"></p>
+          </fieldset>
+
+          <h2 class="form-section-title">3. Your details</h2>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="name">Full name <span class="req">*</span></label>
+              <input type="text" id="name" name="name" autocomplete="name" maxlength="80" required>
+            </div>
+            <div class="field">
+              <label for="phone">Phone number <span class="req">*</span></label>
+              <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="012-345 6789" maxlength="15" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="notes">Notes for the shop <span class="muted">(optional)</span></label>
+            <textarea id="notes" name="notes" maxlength="500" placeholder="e.g. print pages 1–10 only"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="submit-btn">Submit order</button>
+          <p class="small muted no-margin">By submitting, you agree that your file and details are only used for this order. Pay at the counter when you collect.</p>
+        </form>
+
+        <aside class="card summary" aria-labelledby="summary-title">
+          <h2 id="summary-title" class="card-title">Price summary</h2>
+          <dl>
+            <div><dt>Paper</dt><dd id="sum-paper">–</dd></div>
+            <div><dt>Colour</dt><dd id="sum-colour">–</dd></div>
+            <div><dt>Sides</dt><dd id="sum-sides">–</dd></div>
+            <div><dt>Printing</dt><dd id="sum-printing">–</dd></div>
+            <div><dt>Finishing</dt><dd id="sum-finishing">–</dd></div>
+          </dl>
+          <div class="total">
+            <span>Estimated total</span>
+            <strong id="sum-total" aria-live="polite">RM 0.00</strong>
+          </div>
+        </aside>
+      </div>
+
+      <div class="mobile-total" id="mobile-total" aria-hidden="true">
+        <span>Total</span>
+        <strong id="mobile-total-value">RM 0.00</strong>
+      </div>
+
+      <section class="card success-panel" id="success-view" hidden aria-live="polite">
+        <div class="success-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <h2>Order received!</h2>
+        <p class="muted">Save your tracking code. You'll need it to check your order status.</p>
+        <div class="code-box">
+          <span id="success-code">PQ-XXXXXX</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="copy-code">Copy</button>
+        </div>
+        <p>Total to pay at pickup: <strong id="success-total">RM 0.00</strong></p>
+        <div class="actions center">
+          <a class="btn btn-primary" id="success-track" href="track.html">Track this order</a>
+          <a class="btn btn-ghost" href="order.html">Place another order</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer compact">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© <span data-year></span> <span data-shop="shop_name">PrintQ</span> · <a data-shop-href="whatsapp" href="#" target="_blank" rel="noopener">WhatsApp us</a></span>
+        <a href="admin/login.html">Staff login</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/order.js"></script>
+</body>
+</html>
