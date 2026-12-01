@@ -35,31 +35,43 @@
         <h1>Order queue</h1>
         <p class="muted small no-margin">Signed in as <span id="admin-email"></span> · <span class="live-dot" aria-hidden="true"></span> <span id="live-status">Connecting…</span></p>
       </div>
-      <button type="button" class="btn btn-ghost btn-sm" id="refresh-btn">Refresh</button>
+      <div class="tabs" role="group" aria-label="View" id="view-toggle">
+        <button type="button" class="tab" data-view="board" aria-pressed="true">Queue board</button>
+        <button type="button" class="tab" data-view="list" aria-pressed="false">All orders</button>
+      </div>
     </div>
 
     <div class="stats" aria-label="Order summary">
-      <div class="card stat received"><div class="label">Received</div><div class="value" id="stat-received">0</div></div>
+      <div class="card stat received"><div class="label">New</div><div class="value" id="stat-received">0</div></div>
       <div class="card stat printing"><div class="label">Printing</div><div class="value" id="stat-printing">0</div></div>
       <div class="card stat ready"><div class="label">Ready</div><div class="value" id="stat-ready">0</div></div>
-      <div class="card stat today"><div class="label">Orders today</div><div class="value" id="stat-today">0</div></div>
+      <div class="card stat today"><div class="label">Collected today</div><div class="value" id="stat-today">RM 0.00</div></div>
     </div>
 
-    <div class="card">
-      <div class="toolbar">
-        <div class="tabs" role="group" aria-label="Filter by status" id="tabs">
-          <button type="button" class="tab" data-filter="active" aria-pressed="true">Active</button>
-          <button type="button" class="tab" data-filter="received" aria-pressed="false">Received</button>
-          <button type="button" class="tab" data-filter="printing" aria-pressed="false">Printing</button>
-          <button type="button" class="tab" data-filter="ready" aria-pressed="false">Ready</button>
-          <button type="button" class="tab" data-filter="collected" aria-pressed="false">Collected</button>
-          <button type="button" class="tab" data-filter="cancelled" aria-pressed="false">Cancelled</button>
-          <button type="button" class="tab" data-filter="all" aria-pressed="false">All</button>
-        </div>
+    <div class="toolbar">
+      <div class="tabs" role="group" aria-label="Product" id="product-filter">
+        <button type="button" class="tab" data-product="all" aria-pressed="true">All</button>
+        <button type="button" class="tab" data-product="document" aria-pressed="false">Documents</button>
+        <button type="button" class="tab" data-product="banner" aria-pressed="false">Banners</button>
+      </div>
+      <div class="toolbar-right">
+        <label class="visually-hidden" for="status-filter">Status</label>
+        <select id="status-filter" hidden>
+          <option value="all">All statuses</option>
+          <option value="received">Received</option>
+          <option value="printing">Printing</option>
+          <option value="ready">Ready for pickup</option>
+          <option value="collected">Collected</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
         <label class="visually-hidden" for="search">Search orders</label>
         <input type="search" id="search" placeholder="Search code, name or phone">
       </div>
+    </div>
 
+    <div class="board" id="board"></div>
+
+    <div class="card" id="list" hidden>
       <div class="table-wrap">
         <table class="orders-table">
           <thead>
@@ -69,13 +81,13 @@
               <th scope="col">File &amp; options</th>
               <th scope="col" class="num">Total</th>
               <th scope="col">Status</th>
-              <th scope="col">Actions</th>
+              <th scope="col">File</th>
             </tr>
           </thead>
           <tbody id="orders-body"></tbody>
         </table>
       </div>
-      <div class="empty-state" id="empty-state" hidden>No orders here yet.</div>
+      <div class="empty-state" id="empty-state" hidden>No orders match.</div>
     </div>
   </main>
 

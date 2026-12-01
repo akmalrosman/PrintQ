@@ -34,7 +34,7 @@ Or, if you have Python: open a terminal in the `printq` folder and run
 | Order Print | `order.html` | Upload a file, auto PDF page count, live price calculator, submit and get a tracking code |
 | Track Order | `track.html` | Enter a tracking code to see the live status and history |
 | Staff Login | `admin/login.html` | Email and password login for shop staff |
-| Order Queue | `admin/index.html` | Admin dashboard: filter, search, update status, download files, live new-order alerts |
+| Order Queue | `admin/index.html` | Staff queue board (New → Printing → Ready), all-orders table, filters, undo, file download, live new-order alerts |
 | Prices | `admin/prices.html` | Staff edit prices, hide options and set the average minutes per order |
 
 ## Folder structure

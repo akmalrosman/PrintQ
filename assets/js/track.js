@@ -15,9 +15,11 @@ let refreshTimer = null;
 let currentCode = null;
 
 function normaliseCode(value) {
-  let code = value.trim().toUpperCase().replace(/\s+/g, '');
-  if (/^[A-Z0-9]{6}$/.test(code)) code = 'PQ-' + code;
-  return code;
+  const clean = value.toUpperCase().replace(/\s+/g, '');
+  const match = clean.match(/PQ-?([A-Z0-9]{6})/);
+  if (match) return 'PQ-' + match[1];
+  if (/^[A-Z0-9]{6}$/.test(clean)) return 'PQ-' + clean;
+  return clean;
 }
 
 function showMessage(html, type = 'info') {

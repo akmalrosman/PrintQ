@@ -473,7 +473,7 @@ function showSuccess(code, total) {
   $('success-total').textContent = formatRM(total);
 
   const trackUrl = new URL(`track.html?code=${encodeURIComponent(code)}`, location.href).href;
-  const message = `My print order ${code} (${formatRM(total)}). Track it here: ${trackUrl}`;
+  const message = `PrintQ order ${code}\nTrack it here:\n${trackUrl}\nTotal to pay at pickup: ${formatRM(total)}`;
   $('success-track').href = trackUrl;
   $('success-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(message)}`;
   showQrCode(trackUrl);
