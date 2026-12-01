@@ -13,6 +13,7 @@ create table public.shop_settings (
   whatsapp      text,
   email         text,
   opening_hours text,
+  minutes_per_order int not null default 10 check (minutes_per_order between 1 and 240),
   updated_at    timestamptz not null default now()
 );
 
@@ -365,6 +366,11 @@ as $$
     'height_ft',     o.height_ft,
     'material',      m.name,
     'finishing',     f.name,
+    'queue_position', case when o.status in ('received', 'printing') then (
+      select count(*) from public.orders q
+      where q.status in ('received', 'printing') and q.created_at <= o.created_at
+    ) end,
+    'minutes_per_order', (select s.minutes_per_order from public.shop_settings s where s.id = 1),
     'history', (
       select json_agg(json_build_object('status', h.status, 'changed_at', h.changed_at)
                       order by h.changed_at)

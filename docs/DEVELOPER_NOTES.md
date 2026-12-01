@@ -126,6 +126,10 @@ erDiagram
 |---|---|---|
 | Instant price calculator | Every time an option changes, JavaScript recalculates `(price per page + paper type extra) × pages × copies + finishing × copies` | `assets/js/order.js` |
 | Documents or banners | The Order page starts with a Documents / Banner choice. Banner orders use size presets (5×2, 6×3, 8×4 ft or custom), a material priced per square foot and banner finishing. Price: `width × height × price per sq ft × quantity + finishing × quantity`. `order.html?type=banner` opens the page in banner mode | `order.js`, `submit_banner_order()` in `schema.sql` |
+| Queue position and ready time | `track_order()` counts the active orders (Received or Printing) placed before this one. The Track page shows "Queue position #N" and "Estimated ready around HH:MM" = now + N × average minutes per order (set by staff on the Prices page) | `track.js`, `schema.sql` |
+| Step times | Each completed step on the Track page shows the time it happened, taken from the status history | `track.js` |
+| QR code and Save to WhatsApp | After ordering, a QR code (qrcode-generator library) links to the order's Track page so a desktop customer can open it on their phone. "Save to WhatsApp" opens WhatsApp with the tracking link pre-filled, so customers can send it to themselves | `order.js` |
+| Staff price editing | Admin → Prices lets staff change any price, hide options (Active tick box) and set the minutes per order. Changes only affect new orders, because each order stores its own total | `admin/prices.html`, `admin-prices.js` |
 | One-tap options | Paper size, paper type, colour, sides and finishing are buttons (one tap each) with the extra price shown on the button. A total bar stays at the bottom of the screen on phones | `order.html`, `order.js` |
 | Option pictures and explanations | Each option button has a small drawn picture (SVG). The picture is chosen by keywords in the option name, e.g. "comb", "tape", "gloss" or "gsm", so the shop can rename options without changing code. Under Paper type and Finishing, the selected option's description from the database is shown | `assets/js/icons.js`, `order.js` |
 | Automatic PDF page count | The pdf.js library (loaded only when a PDF is chosen) reads the file in the browser and counts the pages | `order.js → countPdfPages()` |
@@ -169,6 +173,10 @@ erDiagram
 | FR14 | Customer can order a banner with a preset or custom size | Functional | Width and height (1–50 ft) are saved and the price uses the area in square feet |
 | FR15 | Customer can choose a banner material and banner finishing | Functional | Material price per sq ft and finishing price are included in the total |
 | FR16 | Banner orders appear on the Track page and staff dashboard | Functional | Banner size, material and finishing are shown, with a "Banner" label on the dashboard |
+| FR17 | Track page shows queue position and estimated ready time | Functional | Position matches the number of active orders placed earlier; estimate updates when staff change the queue |
+| FR18 | Track page shows the time of each completed step | Functional | Received, Printing, Ready and Collected show the time they happened |
+| FR19 | Customer gets a QR code and a WhatsApp link to their tracking page | Functional | Scanning the QR code or opening the WhatsApp link shows the correct order |
+| FR20 | Staff can edit prices without changing code | Functional | A saved price appears on the Home and Order pages and is used for new orders |
 | NFR01 | Website supports mobile display | Non-functional | All pages usable at 375 px width with no horizontal scrolling |
 | NFR02 | Good performance | Non-functional | Lighthouse Performance ≥ 85 on Home page (mobile) |
 | NFR03 | Accessibility | Non-functional | No errors in WAVE. Lighthouse Accessibility ≥ 90 |

@@ -2,7 +2,7 @@
 -- Safe to run more than once: existing rows are updated, not duplicated.
 
 insert into public.shop_settings
-  (id, shop_name, tagline, about, address, phone, whatsapp, email, opening_hours)
+  (id, shop_name, tagline, about, address, phone, whatsapp, email, opening_hours, minutes_per_order)
 values (
   1,
   'PrintQ Demo Print Shop',
@@ -12,12 +12,14 @@ values (
   '012-345 6789',
   '60123456789',
   'hello@example.com',
-  E'Mon–Fri: 8:00 AM – 10:00 PM\nSat–Sun: 9:00 AM – 6:00 PM'
+  E'Mon–Fri: 8:00 AM – 10:00 PM\nSat–Sun: 9:00 AM – 6:00 PM',
+  10
 )
 on conflict (id) do update set
   shop_name = excluded.shop_name, tagline = excluded.tagline, about = excluded.about,
   address = excluded.address, phone = excluded.phone, whatsapp = excluded.whatsapp,
-  email = excluded.email, opening_hours = excluded.opening_hours, updated_at = now();
+  email = excluded.email, opening_hours = excluded.opening_hours,
+  minutes_per_order = excluded.minutes_per_order, updated_at = now();
 
 merge into public.services s
 using (

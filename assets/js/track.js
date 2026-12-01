@@ -55,9 +55,39 @@ async function track(code, { silent = false } = {}) {
   if (finished) stopRefresh(); else startRefresh();
 }
 
+const timeFmt = new Intl.DateTimeFormat('en-MY', { hour: 'numeric', minute: '2-digit' });
+const dayFmt = new Intl.DateTimeFormat('en-MY', { day: 'numeric', month: 'short' });
+
+function shortTime(value) {
+  const date = new Date(value);
+  const sameDay = date.toDateString() === new Date().toDateString();
+  return sameDay ? timeFmt.format(date) : `${dayFmt.format(date)}, ${timeFmt.format(date)}`;
+}
+
+function queueHtml(order) {
+  if (order.queue_position == null) return '';
+  const position = Number(order.queue_position);
+  const minutes = Number(order.minutes_per_order) || 10;
+  const ready = new Date(Date.now() + position * minutes * 60000);
+  ready.setMinutes(Math.ceil(ready.getMinutes() / 5) * 5, 0, 0);
+
+  const first = order.status === 'printing'
+    ? '<span class="label">Right now</span><strong>Being printed</strong>'
+    : `<span class="label">Queue position</span><strong>#${position}</strong>`;
+
+  return `
+    <div class="queue-box">
+      <div>${first}</div>
+      <div><span class="label">Estimated ready</span><strong>around ${timeFmt.format(ready)}</strong></div>
+    </div>
+    <p class="small muted no-margin">Estimate based on the current queue during opening hours.</p>`;
+}
+
 function render(order) {
   const info = STATUS[order.status] || { label: order.status, message: '' };
   const currentIndex = STATUS_FLOW.indexOf(order.status);
+  const stepTimes = {};
+  (order.history || []).forEach((h) => { stepTimes[h.status] = h.changed_at; });
 
   const stepper = order.status === 'cancelled'
     ? ''
@@ -67,7 +97,10 @@ function render(order) {
             ? 'done' : i === currentIndex ? 'current' : '';
           const mark = state === 'done' ? '✓' : i + 1;
           const aria = state === 'current' ? ' aria-current="step"' : '';
-          return `<li class="${state}"${aria}><span class="dot" aria-hidden="true">${mark}</span>${escapeHtml(STATUS[s].label)}</li>`;
+          const time = state && stepTimes[s]
+            ? `<time class="step-time" datetime="${escapeHtml(stepTimes[s])}">${shortTime(stepTimes[s])}</time>`
+            : '';
+          return `<li class="${state}"${aria}><span class="dot" aria-hidden="true">${mark}</span>${escapeHtml(STATUS[s].label)}${time}</li>`;
         }).join('')}
       </ol>`;
 
@@ -99,9 +132,10 @@ function render(order) {
       </div>
       ${stepper}
       <p class="status-message">${escapeHtml(info.message)}</p>
+      ${queueHtml(order)}
       ${order.status === 'collected' || order.status === 'cancelled' ? '' : `
         <p class="refresh-note"><span class="live-dot" aria-hidden="true"></span>
-        Updates automatically. Last checked ${new Date().toLocaleTimeString('en-MY')}.</p>`}
+        Updates automatically. Last checked ${timeFmt.format(new Date())}.</p>`}
     </section>
 
     <section class="card" aria-labelledby="details-title">
@@ -113,10 +147,11 @@ function render(order) {
       </dl>
     </section>
 
+    ${order.status !== 'cancelled' ? '' : `
     <section class="card" aria-labelledby="history-title">
       <h2 id="history-title" class="card-title">Status history</h2>
       <ul class="timeline">${historyItems}</ul>
-    </section>`;
+    </section>`}`;
   resultEl.hidden = false;
 }
 

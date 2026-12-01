@@ -9,6 +9,7 @@ import {
 
 const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 const PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const QRCODE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
 
 const MIME_BY_EXT = {
   pdf: 'application/pdf',
@@ -470,8 +471,26 @@ function showSuccess(code, total) {
   $('main').classList.add('is-success');
   $('success-code').textContent = code;
   $('success-total').textContent = formatRM(total);
-  $('success-track').href = `track.html?code=${encodeURIComponent(code)}`;
+
+  const trackUrl = new URL(`track.html?code=${encodeURIComponent(code)}`, location.href).href;
+  const message = `My print order ${code} (${formatRM(total)}). Track it here: ${trackUrl}`;
+  $('success-track').href = trackUrl;
+  $('success-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(message)}`;
+  showQrCode(trackUrl);
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function showQrCode(url) {
+  try {
+    if (!window.qrcode) await loadScript(QRCODE_URL);
+    const qr = window.qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    $('qr-code').innerHTML = qr.createSvgTag(4, 8);
+    $('qr-box').hidden = false;
+  } catch (err) {
+    console.warn('QR code could not be created', err);
+  }
 }
 
 ['input', 'change'].forEach((type) => form.addEventListener(type, (e) => {

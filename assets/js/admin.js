@@ -1,5 +1,5 @@
 import {
-  supabase, isConfigured, showSetupBanner, formatRM, formatDate,
+  supabase, isConfigured, showSetupBanner, requireAdmin, formatRM, formatDate,
   escapeHtml, statusBadge, STATUS, COLOUR_LABEL, SIDES_LABEL, BUCKET,
 } from './common.js';
 
@@ -17,21 +17,6 @@ let orders = [];
 let filter = 'active';
 let shopName = 'the shop';
 const flashIds = new Set();
-
-async function requireAdmin() {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) {
-    location.replace('login.html');
-    return null;
-  }
-  const { data } = await supabase.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
-  if (!data) {
-    await supabase.auth.signOut();
-    location.replace('login.html');
-    return null;
-  }
-  return session.user;
-}
 
 async function loadOrders() {
   const { data, error } = await supabase

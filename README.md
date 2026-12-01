@@ -22,7 +22,7 @@ Or, if you have Python: open a terminal in the `printq` folder and run
 
 > Don't double-click the HTML files. The pages use JavaScript modules, which only work through a local server.
 
-**Staff (admin) login:** go to *Staff login* at the bottom of any page. The admin email and password are shared privately in the group chat. They're never stored in this project.
+**Staff (admin) login:** click *Staff login* at the top right of any page. The admin email and password are shared privately in the group chat. They're never stored in this project.
 
 ---
 
@@ -35,6 +35,7 @@ Or, if you have Python: open a terminal in the `printq` folder and run
 | Track Order | `track.html` | Enter a tracking code to see the live status and history |
 | Staff Login | `admin/login.html` | Email and password login for shop staff |
 | Order Queue | `admin/index.html` | Admin dashboard: filter, search, update status, download files, live new-order alerts |
+| Prices | `admin/prices.html` | Staff edit prices, hide options and set the average minutes per order |
 
 ## Folder structure
 
@@ -45,7 +46,8 @@ printq/
 ├── track.html                Order tracking
 ├── admin/
 │   ├── login.html            Staff login
-│   └── index.html            Staff dashboard (order queue)
+│   ├── index.html            Staff dashboard (order queue)
+│   └── prices.html           Staff page for editing prices
 ├── assets/
 │   ├── css/style.css         All styles for every page
 │   ├── img/favicon.svg       Browser tab icon
@@ -57,11 +59,12 @@ printq/
 │       ├── icons.js          Pictures for paper size, type, colour, sides and finishing
 │       ├── track.js          Track page logic
 │       ├── admin-login.js    Staff login logic
-│       └── admin.js          Dashboard logic
+│       ├── admin.js          Dashboard logic
+│       └── admin-prices.js   Price editing logic
 ├── supabase/
 │   ├── schema.sql            Database: tables, security rules, functions, storage
 │   ├── seed.sql              Shop details and prices (sample data for now)
-│   └── update-banner.sql     One-time update that adds banners to an older database
+│   └── update-queue.sql      One-time update that adds queue position to an older database
 ├── docs/
 │   └── DEVELOPER_NOTES.md    How it works, ERD, requirements, SQA plan, Q&A prep
 ├── vercel.json               Vercel hosting settings (security headers)
@@ -77,7 +80,7 @@ All of these are in [`docs/DEVELOPER_NOTES.md`](docs/DEVELOPER_NOTES.md):
 | Portfolio section | Section in the notes |
 |---|---|
 | Technical Brief | 1. System architecture, 2. Database design (ERD), 4. Security decisions |
-| Web Project Specification | 5. Proposed requirements (FR01–FR16, NFR01–NFR05) |
+| Web Project Specification | 5. Proposed requirements (FR01–FR20, NFR01–NFR05) |
 | SQA Testing Record | 6. SQA testing plan |
 | Project Evaluation | 7. Known limitations |
 | Presentation / Q&A | 8. Q&A preparation |
